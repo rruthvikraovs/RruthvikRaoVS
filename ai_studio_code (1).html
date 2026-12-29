@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Patient Queue Management System</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --emergency: #dc2626;
+      --emergency-bg: #fef2f2;
+      --emergency-border: #fecaca;
+      --normal: #0369a1;
+      --normal-bg: #e0f2fe;
+      --normal-border: #bae6fd;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --radius: 12px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: #fff;
+    }
+
+    .btn-warning:hover:not(:disabled) {
+      background: #d97706;
+    }
+
+    .btn-danger-outline {
+      background: var(--surface);
+      color: var(--emergency);
+      border-color: var(--emergency-border);
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--emergency-bg);
+    }
+
+    .btn-danger-solid {
+      background: var(--emergency);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-ghost-light:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .left-col,
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card-title {
+      font-size: 1.03rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    /* Priority Selector */
+    .priority-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .priority-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .priority-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 9px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .priority-label strong {
+      font-size: 0.88rem;
+    }
+
+    .priority-label span {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .priority-option input[value="1"]:checked + .priority-label {
+      border-color: var(--emergency);
+      background: var(--emergency-bg);
+      color: var(--emergency);
+    }
+
+    .priority-option input[value="2"]:checked + .priority-label {
+      border-color: var(--primary);
+      background: var(--normal-bg);
+      color: var(--normal);
+    }
+
+    .rule-note {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .rule-note strong {
+      color: var(--text);
+    }
+
+    /* Available Doctors Panel */
+    .doctors-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .doctor-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .doctor-info h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .doctor-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .status-select {
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: inherit;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .status-available {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .status-busy {
+      background: var(--emergency-bg);
+      color: var(--emergency);
+      border-color: var(--emergency-border);
+    }
+
+    .status-break {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: var(--warn-border);
+    }
+
+    /* Now Serving Banner */
+    .serving-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .serving-info {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .serving-eyebrow {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7dd3fc;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      display: inline-block;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25);
+    }
+
+    .serving-main {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .serving-token {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .serving-name {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .serving-meta {
+      margin-top: 6px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+
+    .serving-doctor {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: #e0f2fe;
+    }
+
+    .serving-doctor.warn {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+    }
+
+    .serving-empty {
+      font-size: 1rem;
+      color: #cbd5e1;
+    }
+
+    .serving-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .serving-actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Summary Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .stat-emergency .stat-value {
+      color: var(--emergency);
+    }
+
+    .stat-normal .stat-value {
+      color: var(--normal);
+    }
+
+    /* Queue Controls Toolbar */
+    .queue-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .filter-group .form-control {
+      flex: 1;
+      min-width: 150px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+    }
+
+    .consult-setting {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .consult-setting input {
+      width: 64px;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      text-align: center;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-emergency {
+      background: var(--emergency-bg);
+      color: var(--emergency);
+      border-color: var(--emergency-border);
+    }
+
+    .badge-normal {
+      background: var(--normal-bg);
+      color: var(--normal);
+      border-color: var(--normal-border);
+    }
+
+    .badge-next-up {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-size: 0.68rem;
+      margin-left: 6px;
+    }
+
+    /* Waiting Queue Table */
+    .queue-table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 9px 10px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.row-emergency {
+      background: #fffafa;
+    }
+
+    tbody tr.row-next-up {
+      background: #f0fdf4;
+    }
+
+    .pos-cell {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .pos-pill {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #334155;
+    }
+
+    .pos-pill.is-first {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .token-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      color: #0f172a;
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .wait-time {
+      font-weight: 600;
+      color: #475569;
+      white-space: nowrap;
+      font-size: 0.84rem;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* Activity Log */
+    .log-list {
+      list-style: none;
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+
+    .log-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .log-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .log-tag {
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .tag-served { background: var(--success-bg); color: var(--success); }
+    .tag-registered { background: var(--normal-bg); color: var(--normal); }
+    .tag-escalated { background: var(--emergency-bg); color: var(--emergency); }
+    .tag-noshow { background: var(--warn-bg); color: var(--warn); }
+    .tag-system { background: #e2e8f0; color: #334155; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Waiting Room TV Display Mode */
+    .tv-screen {
+      display: none;
+      min-height: 100vh;
+      background: #0b1324;
+      color: #f8fafc;
+      padding: 28px 32px;
+    }
+
+    body.tv-mode {
+      padding: 0;
+      background: #0b1324;
+    }
+
+    body.tv-mode .app-shell {
+      display: none;
+    }
+
+    body.tv-mode .tv-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .tv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 16px;
+    }
+
+    .tv-title h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .tv-title p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+
+    .tv-header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .tv-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+
+    .tv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 26px;
+      flex: 1;
+    }
+
+    @media (max-width: 900px) {
+      .tv-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tv-now-serving {
+      background: linear-gradient(145deg, #0284c7 0%, #0f172a 100%);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 18px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .tv-now-label {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #bae6fd;
+      font-weight: 700;
+    }
+
+    .tv-now-token {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 3.4rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #fff;
+    }
+
+    .tv-now-name {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .tv-now-details {
+      font-size: 1.1rem;
+      color: #e0f2fe;
+    }
+
+    .tv-upcoming {
+      background: #111c33;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 26px;
+    }
+
+    .tv-upcoming h2 {
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .tv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tv-row {
+      display: grid;
+      grid-template-columns: auto 110px 1fr auto auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      border-left: 4px solid #38bdf8;
+    }
+
+    .tv-row.is-emergency {
+      border-left-color: #f87171;
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .tv-row.is-next {
+      border-left-color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .tv-row-token {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .tv-row-name {
+      font-size: 1.12rem;
+      font-weight: 600;
+    }
+
+    .tv-row-dept {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    /* Modal for C Reference Code */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 150;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 860px;
+      max-height: 90vh;
+      border-radius: 14px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.06rem;
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+    }
+
+    .modal-intro {
+      font-size: 0.9rem;
+      color: #334155;
+      margin-bottom: 14px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 4px;
+    }
+
+    pre.code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 18px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83rem;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <!-- STANDARD WORKSPACE SHELL -->
+  <div class="container app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div>
+          <h1>Hospital Patient Queue System</h1>
+          <p>Priority + FIFO Triage, Doctor Dispatch &amp; Live Waiting Board</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="loadSampleBtn" class="btn btn-outline">Load Sample Patients</button>
+        <button type="button" id="tvModeBtn" class="btn btn-outline">TV Display Mode</button>
+        <button type="button" id="openCodeModalBtn" class="btn btn-primary">&lt;/&gt; C Code</button>
+        <button type="button" id="resetQueueBtn" class="btn btn-danger-outline">Reset Queue</button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left Column: Register Form & Available Doctors -->
+      <div class="left-col">
+        <!-- Register Patient Form -->
+        <section class="card" aria-labelledby="registerHeading">
+          <h2 class="card-title" id="registerHeading">Register Patient</h2>
+
+          <form id="patientForm">
+            <div class="form-group">
+              <label for="patientName">Patient Name</label>
+              <input
+                type="text"
+                id="patientName"
+                class="form-control"
+                placeholder="e.g., Aarav Sharma"
+                maxlength="48"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="patientAge">Age (Years)</label>
+              <input
+                type="number"
+                id="patientAge"
+                class="form-control"
+                placeholder="e.g., 34"
+                min="0"
+                max="120"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="patientDept">Department</label>
+              <select id="patientDept" class="form-control" required>
+                <option value="General Medicine">General Medicine</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Pediatrics">Pediatrics</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Priority Level</label>
+              <div class="priority-options">
+                <div class="priority-option">
+                  <input type="radio" name="priority" id="prioEmergency" value="1" />
+                  <label class="priority-label" for="prioEmergency">
+                    <strong>Emergency</strong>
+                    <span>Urgent care</span>
+                  </label>
+                </div>
+                <div class="priority-option">
+                  <input type="radio" name="priority" id="prioNormal" value="2" checked />
+                  <label class="priority-label" for="prioNormal">
+                    <strong>Normal</strong>
+                    <span>Standard visit</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              Add Patient to Queue
+            </button>
+          </form>
+
+          <div class="rule-note">
+            <strong>Queue Rule:</strong> <strong>Emergency</strong> patients move ahead of <strong>Normal</strong> patients. Equal-priority patients stay in arrival order (<strong>FIFO</strong>).
+          </div>
+        </section>
+
+        <!-- Available Doctors List -->
+        <section class="card" aria-labelledby="doctorsHeading">
+          <h2 class="card-title" id="doctorsHeading">
+            <span>Available Doctors</span>
+            <span id="availableDoctorCount" style="font-size: 0.78rem; color: var(--muted); font-weight: 600;"></span>
+          </h2>
+          <div id="doctorsList" class="doctors-list"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Now Serving, Stats, Live Queue, Activity Log -->
+      <div class="right-col">
+        <!-- Now Serving Banner -->
+        <section class="serving-banner" aria-live="polite">
+          <div class="serving-info" id="nowServingContent"></div>
+
+          <div class="serving-actions">
+            <div class="serving-actions-row">
+              <button type="button" id="callNextBtn" class="btn btn-success" disabled>
+                Call Next Patient &rarr;
+              </button>
+              <button type="button" id="skipNextBtn" class="btn btn-warning" disabled>
+                Skip / No-Show (#1)
+              </button>
+            </div>
+            <button type="button" id="markCurrentNoShowBtn" class="btn btn-ghost-light btn-sm" style="display: none;">
+              Mark Current Patient as No-Show
+            </button>
+          </div>
+        </section>
+
+        <!-- Summary Counts -->
+        <section class="stats-grid" aria-label="Queue Summary">
+          <div class="stat-card">
+            <div class="stat-label">Total Waiting</div>
+            <div class="stat-value" id="totalCount">0</div>
+          </div>
+          <div class="stat-card stat-emergency">
+            <div class="stat-label">Emergency</div>
+            <div class="stat-value" id="emergencyCount">0</div>
+          </div>
+          <div class="stat-card stat-normal">
+            <div class="stat-label">Normal</div>
+            <div class="stat-value" id="normalCount">0</div>
+          </div>
+        </section>
+
+        <!-- Live Waiting Queue List -->
+        <section class="card">
+          <div class="card-title">
+            <span>Live Waiting Queue</span>
+            <span id="filterResultNote" style="font-size: 0.8rem; font-weight: 500; color: var(--muted);"></span>
+          </div>
+
+          <!-- Filter, Search & Consult Time Toolbar -->
+          <div class="queue-toolbar">
+            <div class="filter-group">
+              <select id="deptFilter" class="form-control" aria-label="Filter by Department">
+                <option value="ALL">All Departments</option>
+                <option value="General Medicine">General Medicine</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Pediatrics">Pediatrics</option>
+              </select>
+
+              <input
+                type="search"
+                id="searchInput"
+                class="form-control"
+                placeholder="Search Token # or Name..."
+                aria-label="Search Token or Patient Name"
+              />
+            </div>
+
+            <label class="consult-setting" title="Used to estimate waiting times">
+              Avg Consult:
+              <input type="number" id="avgConsultInput" min="1" max="60" value="7" />
+              min
+            </label>
+          </div>
+
+          <div id="queueContainer"></div>
+        </section>
+
+        <!-- Served & Activity Log -->
+        <section class="card">
+          <div class="card-title">
+            <span>Served &amp; Activity Log</span>
+            <button type="button" id="clearLogBtn" class="btn btn-outline btn-sm">Clear Log</button>
+          </div>
+          <div id="activityLogContainer"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- WAITING ROOM TV DISPLAY MODE -->
+  <div id="tvScreen" class="tv-screen" aria-live="polite">
+    <header class="tv-header">
+      <div class="tv-title">
+        <h1>City Care Hospital — Waiting Room Display</h1>
+        <p id="tvSummaryText">Total Waiting: 0 • Emergency: 0 • Normal: 0</p>
+      </div>
+      <div class="tv-header-right">
+        <div id="tvClock" class="tv-clock">--:--:--</div>
+        <button type="button" id="exitTvBtn" class="btn btn-ghost-light">Exit TV Mode (Esc)</button>
+      </div>
+    </header>
+
+    <div class="tv-grid">
+      <section class="tv-now-serving" id="tvNowServing"></section>
+
+      <section class="tv-upcoming">
+        <h2>
+          <span>Upcoming Tokens</span>
+          <span id="tvAvgWaitLabel" style="font-size: 0.85rem;"></span>
+        </h2>
+        <div id="tvUpcomingList" class="tv-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- C Reference Code Modal -->
+  <div id="codeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">C Data Structures Reference: Priority Queue via Linked List</h2>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" id="copyCCodeBtn" class="btn btn-outline">Copy C Code</button>
+          <button type="button" id="closeCodeModalBtn" class="btn btn-primary">Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">
+          This C program implements the <strong>Priority + FIFO Linked List</strong> logic (<code>enqueue()</code>, <code>dequeue()</code>, <code>escalate()</code>, and <code>display()</code>). Notice how <code>curr-&gt;next-&gt;priority &lt;= newNode-&gt;priority</code> preserves FIFO order within each priority tier.
+        </p>
+        <pre class="code-block"><code id="cReferenceCode"></code></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PRIORITY + FIFO QUEUE (LINKED LIST DATA STRUCTURE)
+    //    Priority: 1 = Emergency (higher), 2 = Normal (standard)
+    // =========================================================================
+    class PatientNode {
+      constructor(token, name, age, department, priority) {
+        this.token = token;
+        this.name = name;
+        this.age = age;
+        this.department = department;
+        this.priority = Number(priority);
+        this.next = null;
+      }
+    }
+
+    class PatientPriorityQueue {
+      constructor() {
+        this.head = null;
+        this.nextTokenNumber = 1;
+      }
+
+      generateToken() {
+        const num = String(this.nextTokenNumber++).padStart(3, "0");
+        return `T-${num}`;
+      }
+
+      // Insert a node keeping Emergency ahead of Normal and FIFO within same priority
+      insertNode(newNode) {
+        newNode.next = null;
+        if (this.head === null || newNode.priority < this.head.priority) {
+          newNode.next = this.head;
+          this.head = newNode;
+        } else {
+          let curr = this.head;
+          while (curr.next !== null && curr.next.priority <= newNode.priority) {
+            curr = curr.next;
+          }
+          newNode.next = curr.next;
+          curr.next = newNode;
+        }
+      }
+
+      enqueue(name, age, department, priority) {
+        const node = new PatientNode(
+          this.generateToken(),
+          name,
+          age,
+          department,
+          Number(priority)
+        );
+        this.insertNode(node);
+        return node;
+      }
+
+      dequeue() {
+        if (this.head === null) return null;
+        const removed = this.head;
+        this.head = this.head.next;
+        removed.next = null;
+        return removed;
+      }
+
+      // Remove a specific patient by token (for Skip / No-Show)
+      removeByToken(token) {
+        if (this.head === null) return null;
+        let prev = null;
+        let curr = this.head;
+
+        while (curr !== null && curr.token !== token) {
+          prev = curr;
+          curr = curr.next;
+        }
+        if (curr === null) return null;
+
+        if (prev === null) {
+          this.head = curr.next;
+        } else {
+          prev.next = curr.next;
+        }
+        curr.next = null;
+        return curr;
+      }
+
+      // Upgrade a Normal patient to Emergency and reposition in queue
+      escalate(token) {
+        const node = this.removeByToken(token);
+        if (!node || node.priority === 1) {
+          if (node) this.insertNode(node);
+          return null;
+        }
+        node.priority = 1;
+        this.insertNode(node);
+        return node;
+      }
+
+      clear() {
+        this.head = null;
+        this.nextTokenNumber = 1;
+      }
+
+      toArray() {
+        const list = [];
+        let curr = this.head;
+        while (curr !== null) {
+          list.push(curr);
+          curr = curr.next;
+        }
+        return list;
+      }
+    }
+
+    // =========================================================================
+    // 2. DEFAULT DOCTORS & STATE PERSISTENCE (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = "hospital_patient_queue_v2";
+
+    const DEFAULT_DOCTORS = [
+      { id: "d1", name: "Dr. Meera Nair", department: "General Medicine", room: "Room 101", status: "Available" },
+      { id: "d2", name: "Dr. Sana Siddiqui", department: "General Medicine", room: "Room 102", status: "On Break" },
+      { id: "d3", name: "Dr. Arjun Kapoor", department: "Cardiology", room: "Room 204", status: "Available" },
+      { id: "d4", name: "Dr. Rohan Deshmukh", department: "Orthopedics", room: "Room 105", status: "Busy" },
+      { id: "d5", name: "Dr. Priya Kulkarni", department: "Pediatrics", room: "Room 108", status: "Available" }
+    ];
+
+    const queue = new PatientPriorityQueue();
+    let nowServing = null;
+    let doctors = DEFAULT_DOCTORS.map((d) => ({ ...d }));
+    let activityLog = [];
+    let avgConsultMins = 7;
+
+    function saveState() {
+      try {
+        const payload = {
+          nextTokenNumber: queue.nextTokenNumber,
+          waiting: queue.toArray().map((p) => ({
+            token: p.token,
+            name: p.name,
+            age: p.age,
+            department: p.department,
+            priority: p.priority
+          })),
+          nowServing,
+          doctors,
+          activityLog: activityLog.slice(0, 50),
+          avgConsultMins
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch {
+        // Ignore storage quota / private mode errors gracefully
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+
+        if (typeof data.nextTokenNumber === "number" && data.nextTokenNumber >= 1) {
+          queue.nextTokenNumber = data.nextTokenNumber;
+        }
+
+        if (Array.isArray(data.waiting)) {
+          queue.head = null;
+          data.waiting.forEach((item) => {
+            if (item && item.token && item.name) {
+              const node = new PatientNode(
+                item.token,
+                item.name,
+                Number(item.age) || 0,
+                item.department || "General Medicine",
+                Number(item.priority) === 1 ? 1 : 2
+              );
+              queue.insertNode(node);
+            }
+          });
+        }
+
+        if (data.nowServing && data.nowServing.token) {
+          nowServing = data.nowServing;
+        }
+
+        if (Array.isArray(data.doctors) && data.doctors.length > 0) {
+          doctors = data.doctors;
+        }
+
+        if (Array.isArray(data.activityLog)) {
+          activityLog = data.activityLog;
+        }
+
+        if (typeof data.avgConsultMins === "number" && data.avgConsultMins >= 1 && data.avgConsultMins <= 60) {
+          avgConsultMins = data.avgConsultMins;
+        }
+      } catch {
+        // Fallback to clean defaults if saved data is malformed
+      }
+    }
+
+    // =========================================================================
+    // 3. DOM ELEMENTS & HELPERS
+    // =========================================================================
+    const patientForm = document.getElementById("patientForm");
+    const nameInput = document.getElementById("patientName");
+    const ageInput = document.getElementById("patientAge");
+    const deptInput = document.getElementById("patientDept");
+    const callNextBtn = document.getElementById("callNextBtn");
+    const skipNextBtn = document.getElementById("skipNextBtn");
+    const markCurrentNoShowBtn = document.getElementById("markCurrentNoShowBtn");
+    const loadSampleBtn = document.getElementById("loadSampleBtn");
+    const resetQueueBtn = document.getElementById("resetQueueBtn");
+
+    const nowServingContent = document.getElementById("nowServingContent");
+    const doctorsListEl = document.getElementById("doctorsList");
+    const availableDoctorCountEl = document.getElementById("availableDoctorCount");
+    const queueContainer = document.getElementById("queueContainer");
+    const totalCountEl = document.getElementById("totalCount");
+    const emergencyCountEl = document.getElementById("emergencyCount");
+    const normalCountEl = document.getElementById("normalCount");
+    const filterResultNoteEl = document.getElementById("filterResultNote");
+
+    const deptFilterEl = document.getElementById("deptFilter");
+    const searchInputEl = document.getElementById("searchInput");
+    const avgConsultInputEl = document.getElementById("avgConsultInput");
+    const activityLogContainer = document.getElementById("activityLogContainer");
+    const clearLogBtn = document.getElementById("clearLogBtn");
+
+    const tvModeBtn = document.getElementById("tvModeBtn");
+    const exitTvBtn = document.getElementById("exitTvBtn");
+    const tvClockEl = document.getElementById("tvClock");
+    const tvSummaryTextEl = document.getElementById("tvSummaryText");
+    const tvNowServingEl = document.getElementById("tvNowServing");
+    const tvUpcomingListEl = document.getElementById("tvUpcomingList");
+    const tvAvgWaitLabelEl = document.getElementById("tvAvgWaitLabel");
+
+    const toastEl = document.getElementById("toast");
+
+    let toastTimer = null;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800);
+    }
+
+    function formatTime(date = new Date()) {
+      return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function addLog(type, message) {
+      activityLog.unshift({
+        id: Date.now() + Math.random(),
+        time: formatTime(),
+        type, // 'served' | 'registered' | 'escalated' | 'noshow' | 'system'
+        message
+      });
+      if (activityLog.length > 50) activityLog.length = 50;
+    }
+
+    function createPriorityBadge(priority) {
+      const badge = document.createElement("span");
+      const isEmergency = priority === 1;
+      badge.className = `badge ${isEmergency ? "badge-emergency" : "badge-normal"}`;
+      badge.textContent = isEmergency ? "Emergency" : "Normal";
+      return badge;
+    }
+
+    // Match an Available doctor for the patient's department
+    function assignDoctorForDepartment(department) {
+      const availableDoc = doctors.find(
+        (d) => d.department === department && d.status === "Available"
+      );
+      if (availableDoc) {
+        return {
+          available: true,
+          doctorName: availableDoc.name,
+          room: availableDoc.room,
+          department: availableDoc.department,
+          label: `${availableDoc.name} (${availableDoc.room})`
+        };
+      }
+
+      const fallbackDoc = doctors.find((d) => d.department === department);
+      return {
+        available: false,
+        doctorName: fallbackDoc ? fallbackDoc.name : "On-Call Desk",
+        room: fallbackDoc ? fallbackDoc.room : "Main Desk",
+        department,
+        status: fallbackDoc ? fallbackDoc.status : "Unavailable",
+        label: fallbackDoc
+          ? `${fallbackDoc.name} (${fallbackDoc.room} — currently ${fallbackDoc.status})`
+          : `No doctor available in ${department}`
+      };
+    }
+
+    // Estimate wait time based on overall queue position & whether someone is currently served
+    function getEstimatedWaitText(zeroBasedIndex) {
+      const offset = nowServing ? 1 : 0;
+      const mins = (zeroBasedIndex + offset) * avgConsultMins;
+      return mins === 0 ? "~0 min" : `~${mins} min`;
+    }
+
+    // =========================================================================
+    // 4. UI RENDER FUNCTIONS
+    // =========================================================================
+    function renderDoctors() {
+      doctorsListEl.innerHTML = "";
+      const availCount = doctors.filter((d) => d.status === "Available").length;
+      availableDoctorCountEl.textContent = `${availCount} of ${doctors.length} Available`;
+
+      doctors.forEach((doc) => {
+        const item = document.createElement("div");
+        item.className = "doctor-item";
+
+        const info = document.createElement("div");
+        info.className = "doctor-info";
+
+        const nameEl = document.createElement("h3");
+        nameEl.textContent = doc.name;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "doctor-meta";
+        metaEl.textContent = `${doc.department} • ${doc.room}`;
+
+        info.append(nameEl, metaEl);
+
+        const select = document.createElement("select");
+        select.className = "status-select";
+        select.setAttribute("aria-label", `Status for ${doc.name}`);
+
+        ["Available", "Busy", "On Break"].forEach((statusOption) => {
+          const opt = document.createElement("option");
+          opt.value = statusOption;
+          opt.textContent = statusOption;
+          if (doc.status === statusOption) opt.selected = true;
+          select.appendChild(opt);
+        });
+
+        const applyStatusClass = (status) => {
+          select.classList.remove("status-available", "status-busy", "status-break");
+          if (status === "Available") select.classList.add("status-available");
+          else if (status === "Busy") select.classList.add("status-busy");
+          else select.classList.add("status-break");
+        };
+        applyStatusClass(doc.status);
+
+        select.addEventListener("change", (e) => {
+          doc.status = e.target.value;
+          applyStatusClass(doc.status);
+          addLog("system", `${doc.name} (${doc.department}) set to ${doc.status}`);
+          saveState();
+          renderDoctors();
+          renderActivityLog();
+          showToast(`${doc.name} is now ${doc.status}`);
+        });
+
+        item.append(info, select);
+        doctorsListEl.appendChild(item);
+      });
+    }
+
+    function renderNowServing() {
+      nowServingContent.innerHTML = "";
+
+      const eyebrow = document.createElement("div");
+      eyebrow.className = "serving-eyebrow";
+      const dot = document.createElement("span");
+      dot.className = "pulse-dot";
+      eyebrow.append(dot, " Now Serving");
+      nowServingContent.appendChild(eyebrow);
+
+      if (!nowServing) {
+        const empty = document.createElement("div");
+        empty.className = "serving-empty";
+        empty.textContent =
+          'No patient is currently being served. Click "Call Next Patient" when ready.';
+        nowServingContent.appendChild(empty);
+        markCurrentNoShowBtn.style.display = "none";
+        return;
+      }
+
+      markCurrentNoShowBtn.style.display = "inline-flex";
+
+      const main = document.createElement("div");
+      main.className = "serving-main";
+
+      const token = document.createElement("span");
+      token.className = "serving-token";
+      token.textContent = nowServing.token;
+
+      const name = document.createElement("span");
+      name.className = "serving-name";
+      name.textContent = nowServing.name;
+
+      main.append(token, name, createPriorityBadge(nowServing.priority));
+
+      const meta = document.createElement("div");
+      meta.className = "serving-meta";
+      meta.textContent = `Age: ${nowServing.age} yrs  •  Department: ${nowServing.department}`;
+
+      const docBadge = document.createElement("div");
+      const docInfo = nowServing.assignedDoctor;
+      docBadge.className = `serving-doctor ${docInfo && !docInfo.available ? "warn" : ""}`;
+      docBadge.textContent = docInfo
+        ? `Handling: ${docInfo.label} • ${docInfo.department}`
+        : `Department: ${nowServing.department}`;
+
+      nowServingContent.append(main, meta, docBadge);
+    }
+
+    function renderQueue() {
+      const allPatients = queue.toArray();
+      const total = allPatients.length;
+      const emergencyCount = allPatients.filter((p) => p.priority === 1).length;
+      const normalCount = total - emergencyCount;
+
+      totalCountEl.textContent = total;
+      emergencyCountEl.textContent = emergencyCount;
+      normalCountEl.textContent = normalCount;
+      callNextBtn.disabled = total === 0;
+      skipNextBtn.disabled = total === 0;
+
+      // Apply department filter + token/name search while keeping true queue index
+      const selectedDept = deptFilterEl.value;
+      const query = searchInputEl.value.trim().toLowerCase();
+
+      const indexedPatients = allPatients.map((p, idx) => ({ patient: p, trueIndex: idx }));
+      const filtered = indexedPatients.filter(({ patient }) => {
+        const matchesDept = selectedDept === "ALL" || patient.department === selectedDept;
+        const matchesQuery =
+          query === "" ||
+          patient.token.toLowerCase().includes(query) ||
+          patient.name.toLowerCase().includes(query);
+        return matchesDept && matchesQuery;
+      });
+
+      filterResultNoteEl.textContent =
+        filtered.length === total
+          ? `${total} waiting`
+          : `Showing ${filtered.length} of ${total} waiting`;
+
+      queueContainer.innerHTML = "";
+
+      if (total === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "The waiting queue is currently empty.";
+        queueContainer.appendChild(empty);
+        return;
+      }
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No waiting patients match your current filter or search.";
+        queueContainer.appendChild(empty);
+        return;
+      }
+
+      const wrap = document.createElement("div");
+      wrap.className = "queue-table-wrap";
+
+      const table = document.createElement("table");
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Pos</th>
+            <th>Token</th>
+            <th>Patient Name</th>
+            <th>Age</th>
+            <th>Department</th>
+            <th>Priority</th>
+            <th>Est. Wait</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+      `;
+
+      const tbody = document.createElement("tbody");
+
+      filtered.forEach(({ patient, trueIndex }) => {
+        const isFirst = trueIndex === 0;
+        const tr = document.createElement("tr");
+        if (patient.priority === 1) tr.classList.add("row-emergency");
+        if (isFirst) tr.classList.add("row-next-up");
+
+        // Position + Next Up tag
+        const tdPos = document.createElement("td");
+        const posWrap = document.createElement("div");
+        posWrap.className = "pos-cell";
+        const posPill = document.createElement("span");
+        posPill.className = `pos-pill ${isFirst ? "is-first" : ""}`;
+        posPill.textContent = trueIndex + 1;
+        posWrap.appendChild(posPill);
+
+        if (isFirst) {
+          const nextTag = document.createElement("span");
+          nextTag.className = "badge badge-next-up";
+          nextTag.textContent = "Next Up";
+          posWrap.appendChild(nextTag);
+        }
+        tdPos.appendChild(posWrap);
+
+        // Token
+        const tdToken = document.createElement("td");
+        const tokenSpan = document.createElement("span");
+        tokenSpan.className = "token-code";
+        tokenSpan.textContent = patient.token;
+        tdToken.appendChild(tokenSpan);
+
+        // Name
+        const tdName = document.createElement("td");
+        tdName.style.fontWeight = "600";
+        tdName.textContent = patient.name;
+
+        // Age
+        const tdAge = document.createElement("td");
+        tdAge.textContent = patient.age;
+
+        // Department
+        const tdDept = document.createElement("td");
+        tdDept.textContent = patient.department;
+
+        // Priority badge
+        const tdPrio = document.createElement("td");
+        tdPrio.appendChild(createPriorityBadge(patient.priority));
+
+        // Estimated Wait Time
+        const tdWait = document.createElement("td");
+        tdWait.className = "wait-time";
+        tdWait.textContent = getEstimatedWaitText(trueIndex);
+
+        // Row Actions: Escalate (if Normal) + No-Show
+        const tdActions = document.createElement("td");
+        const actionsWrap = document.createElement("div");
+        actionsWrap.className = "row-actions";
+
+        if (patient.priority === 2) {
+          const escBtn = document.createElement("button");
+          escBtn.type = "button";
+          escBtn.className = "btn btn-danger-outline btn-sm";
+          escBtn.textContent = "Escalate";
+          escBtn.title = "Upgrade to Emergency priority";
+          escBtn.addEventListener("click", () => handleEscalate(patient.token));
+          actionsWrap.appendChild(escBtn);
+        }
+
+        const noShowBtn = document.createElement("button");
+        noShowBtn.type = "button";
+        noShowBtn.className = "btn btn-outline btn-sm";
+        noShowBtn.textContent = "No-Show";
+        noShowBtn.title = "Skip / remove patient as No-Show";
+        noShowBtn.addEventListener("click", () => handleSkipPatient(patient.token));
+        actionsWrap.appendChild(noShowBtn);
+
+        tdActions.appendChild(actionsWrap);
+
+        tr.append(tdPos, tdToken, tdName, tdAge, tdDept, tdPrio, tdWait, tdActions);
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      queueContainer.appendChild(wrap);
+    }
+
+    function renderActivityLog() {
+      activityLogContainer.innerHTML = "";
+      if (activityLog.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.style.padding = "20px";
+        empty.textContent = "No activity recorded yet.";
+        activityLogContainer.appendChild(empty);
+        return;
+      }
+
+      const ul = document.createElement("ul");
+      ul.className = "log-list";
+
+      const tagClassMap = {
+        served: "tag-served",
+        registered: "tag-registered",
+        escalated: "tag-escalated",
+        noshow: "tag-noshow",
+        system: "tag-system"
+      };
+
+      const labelMap = {
+        served: "Served",
+        registered: "Registered",
+        escalated: "Escalated",
+        noshow: "No-Show",
+        system: "System"
+      };
+
+      activityLog.forEach((entry) => {
+        const li = document.createElement("li");
+        li.className = "log-item";
+
+        const left = document.createElement("div");
+        left.className = "log-left";
+
+        const tag = document.createElement("span");
+        tag.className = `log-tag ${tagClassMap[entry.type] || "tag-system"}`;
+        tag.textContent = labelMap[entry.type] || "Info";
+
+        const msg = document.createElement("span");
+        msg.textContent = entry.message;
+
+        left.append(tag, msg);
+
+        const time = document.createElement("span");
+        time.className = "log-time";
+        time.textContent = entry.time;
+
+        li.append(left, time);
+        ul.appendChild(li);
+      });
+
+      activityLogContainer.appendChild(ul);
+    }
+
+    function renderTVScreen() {
+      const patients = queue.toArray();
+      const total = patients.length;
+      const emergencyCount = patients.filter((p) => p.priority === 1).length;
+      const normalCount = total - emergencyCount;
+
+      tvSummaryTextEl.textContent = `Total Waiting: ${total}  •  Emergency: ${emergencyCount}  •  Normal: ${normalCount}`;
+      tvAvgWaitLabelEl.textContent = `Est. ~${avgConsultMins} min / patient`;
+
+      // Now Serving Card on TV
+      tvNowServingEl.innerHTML = "";
+      const label = document.createElement("div");
+      label.className = "tv-now-label";
+      label.textContent = "Now Serving";
+      tvNowServingEl.appendChild(label);
+
+      if (!nowServing) {
+        const emptyName = document.createElement("div");
+        emptyName.className = "tv-now-name";
+        emptyName.style.color = "#cbd5e1";
+        emptyName.textContent = "Please Wait — Next Token Will Be Called Shortly";
+        tvNowServingEl.appendChild(emptyName);
+      } else {
+        const tok = document.createElement("div");
+        tok.className = "tv-now-token";
+        tok.textContent = nowServing.token;
+
+        const name = document.createElement("div");
+        name.className = "tv-now-name";
+        name.textContent = nowServing.name;
+
+        const details = document.createElement("div");
+        details.className = "tv-now-details";
+        const docText = nowServing.assignedDoctor
+          ? `${nowServing.assignedDoctor.doctorName} (${nowServing.assignedDoctor.room})`
+          : nowServing.department;
+        details.textContent = `${nowServing.department}  •  Proceed to ${docText}`;
+
+        tvNowServingEl.append(tok, name, createPriorityBadge(nowServing.priority), details);
+      }
+
+      // Upcoming List on TV (Top 8)
+      tvUpcomingListEl.innerHTML = "";
+      if (patients.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.color = "#94a3b8";
+        empty.style.padding = "20px 0";
+        empty.textContent = "No patients currently waiting in queue.";
+        tvUpcomingListEl.appendChild(empty);
+        return;
+      }
+
+      patients.slice(0, 8).forEach((patient, idx) => {
+        const row = document.createElement("div");
+        row.className = `tv-row ${patient.priority === 1 ? "is-emergency" : ""} ${idx === 0 ? "is-next" : ""}`;
+
+        const posEl = document.createElement("div");
+        posEl.style.fontWeight = "800";
+        posEl.style.color = idx === 0 ? "#34d399" : "#94a3b8";
+        posEl.textContent = idx === 0 ? "NEXT UP" : `#${idx + 1}`;
+
+        const tokEl = document.createElement("div");
+        tokEl.className = "tv-row-token";
+        tokEl.textContent = patient.token;
+
+        const infoEl = document.createElement("div");
+        const nameEl = document.createElement("div");
+        nameEl.className = "tv-row-name";
+        nameEl.textContent = patient.name;
+        const deptEl = document.createElement("div");
+        deptEl.className = "tv-row-dept";
+        deptEl.textContent = patient.department;
+        infoEl.append(nameEl, deptEl);
+
+        const waitEl = document.createElement("div");
+        waitEl.style.color = "#cbd5e1";
+        waitEl.style.fontSize = "0.9rem";
+        waitEl.style.fontWeight = "600";
+        waitEl.textContent = getEstimatedWaitText(idx);
+
+        row.append(posEl, tokEl, infoEl, createPriorityBadge(patient.priority), waitEl);
+        tvUpcomingListEl.appendChild(row);
+      });
+    }
+
+    function renderAll() {
+      avgConsultInputEl.value = avgConsultMins;
+      renderDoctors();
+      renderNowServing();
+      renderQueue();
+      renderActivityLog();
+      renderTVScreen();
+    }
+
+    // =========================================================================
+    // 5. ACTION HANDLERS
+    // =========================================================================
+    patientForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const name = nameInput.value.trim();
+      const age = parseInt(ageInput.value, 10);
+      const department = deptInput.value;
+      const priority = Number(document.querySelector('input[name="priority"]:checked').value);
+
+      if (!name || Number.isNaN(age) || age < 0 || age > 120) {
+        showToast("Please enter a valid patient name and age (0–120).");
+        return;
+      }
+
+      const added = queue.enqueue(name, age, department, priority);
+      addLog(
+        "registered",
+        `${added.token} ${added.name} (${added.department}, ${added.priority === 1 ? "Emergency" : "Normal"})`
+      );
+      saveState();
+      renderAll();
+
+      showToast(`Registered ${added.token} (${added.name}) as ${added.priority === 1 ? "Emergency" : "Normal"}.`);
+      patientForm.reset();
+      document.getElementById("prioNormal").checked = true;
+      nameInput.focus();
+    });
+
+    callNextBtn.addEventListener("click", () => {
+      const next = queue.dequeue();
+      if (!next) return;
+
+      const assignedDoctor = assignDoctorForDepartment(next.department);
+      nowServing = {
+        token: next.token,
+        name: next.name,
+        age: next.age,
+        department: next.department,
+        priority: next.priority,
+        assignedDoctor
+      };
+
+      addLog(
+        "served",
+        `${next.token} ${next.name} (${next.department}) → ${assignedDoctor.label}`
+      );
+      saveState();
+      renderAll();
+
+      if (assignedDoctor.available) {
+        showToast(`Calling ${next.token} (${next.name}) → ${assignedDoctor.label}`);
+      } else {
+        showToast(`Calling ${next.token} (${next.name}) — Warning: No Available doctor in ${next.department}.`);
+      }
+    });
+
+    function handleSkipPatient(token) {
+      const removed = queue.removeByToken(token);
+      if (!removed) return;
+
+      addLog("noshow", `${removed.token} ${removed.name} (${removed.department}) marked as No-Show / Skipped`);
+      saveState();
+      renderAll();
+      showToast(`Skipped ${removed.token} (${removed.name}) as No-Show.`);
+    }
+
+    skipNextBtn.addEventListener("click", () => {
+      if (!queue.head) return;
+      handleSkipPatient(queue.head.token);
+    });
+
+    markCurrentNoShowBtn.addEventListener("click", () => {
+      if (!nowServing) return;
+      const skipped = nowServing;
+      nowServing = null;
+      addLog("noshow", `${skipped.token} ${skipped.name} (${skipped.department}) did not report — No-Show`);
+      saveState();
+      renderAll();
+      showToast(`Marked ${skipped.token} (${skipped.name}) as No-Show.`);
+    });
+
+    function handleEscalate(token) {
+      const escalated = queue.escalate(token);
+      if (!escalated) return;
+
+      addLog("escalated", `${escalated.token} ${escalated.name} escalated from Normal → Emergency`);
+      saveState();
+      renderAll();
+      showToast(`Escalated ${escalated.token} (${escalated.name}) to Emergency!`);
+    }
+
+    // Filters & Avg Consult Time
+    deptFilterEl.addEventListener("change", renderQueue);
+    searchInputEl.addEventListener("input", renderQueue);
+
+    avgConsultInputEl.addEventListener("input", () => {
+      const val = parseInt(avgConsultInputEl.value, 10);
+      if (!Number.isNaN(val) && val >= 1 && val <= 60) {
+        avgConsultMins = val;
+        saveState();
+        renderQueue();
+        renderTVScreen();
+      }
+    });
+
+    // Load Sample Data
+    loadSampleBtn.addEventListener("click", () => {
+      const samples = [
+        ["Riya Verma", 29, "General Medicine", 2],
+        ["Karan Mehta", 64, "Cardiology", 1],
+        ["Ananya Iyer", 8, "Pediatrics", 2],
+        ["Vikram Singh", 45, "Orthopedics", 1]
+      ];
+      samples.forEach(([n, a, d, p]) => {
+        const node = queue.enqueue(n, a, d, p);
+        addLog("registered", `${node.token} ${node.name} (${node.department}, ${p === 1 ? "Emergency" : "Normal"})`);
+      });
+      saveState();
+      renderAll();
+      showToast("Added 4 sample patients (Emergency placed ahead of Normal).");
+    });
+
+    // 2-Click Reset Queue (safe even in embedded browsers)
+    let resetArmed = false;
+    let resetTimer = null;
+
+    resetQueueBtn.addEventListener("click", () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        resetQueueBtn.textContent = "Click Again to Confirm Reset";
+        resetQueueBtn.className = "btn btn-danger-solid";
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          resetArmed = false;
+          resetQueueBtn.textContent = "Reset Queue";
+          resetQueueBtn.className = "btn btn-danger-outline";
+        }, 4000);
+        return;
+      }
+
+      clearTimeout(resetTimer);
+      resetArmed = false;
+      resetQueueBtn.textContent = "Reset Queue";
+      resetQueueBtn.className = "btn btn-danger-outline";
+
+      queue.clear();
+      nowServing = null;
+      addLog("system", "Waiting queue and token counter reset");
+      saveState();
+      renderAll();
+      showToast("Queue reset to T-001.");
+    });
+
+    clearLogBtn.addEventListener("click", () => {
+      activityLog = [];
+      saveState();
+      renderActivityLog();
+      showToast("Activity log cleared.");
+    });
+
+    // TV Display Mode
+    function setTvMode(enabled) {
+      document.body.classList.toggle("tv-mode", enabled);
+      if (enabled) renderTVScreen();
+    }
+
+    tvModeBtn.addEventListener("click", () => setTvMode(true));
+    exitTvBtn.addEventListener("click", () => setTvMode(false));
+
+    setInterval(() => {
+      tvClockEl.textContent = formatTime();
+    }, 1000);
+    tvClockEl.textContent = formatTime();
+
+    // =========================================================================
+    // 6. C LINKED LIST REFERENCE CODE MODAL
+    // =========================================================================
+    const cProgramSource = `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Priority values: lower number = higher priority */
+#define PRIORITY_EMERGENCY 1
+#define PRIORITY_NORMAL    2
+
+struct Patient {
+    int token;
+    char name[50];
+    int age;
+    char department[30];
+    int priority;               /* 1 = Emergency, 2 = Normal */
+    struct Patient *next;
+};
+
+struct Patient *head = NULL;
+int nextToken = 1;
+
+struct Patient* createPatient(const char *name, int age, const char *dept, int priority) {
+    struct Patient *newNode = (struct Patient*)malloc(sizeof(struct Patient));
+    if (newNode == NULL) return NULL;
+
+    newNode->token = nextToken++;
+    strncpy(newNode->name, name, sizeof(newNode->name) - 1);
+    newNode->name[sizeof(newNode->name) - 1] = '\\0';
+    newNode->age = age;
+    strncpy(newNode->department, dept, sizeof(newNode->department) - 1);
+    newNode->department[sizeof(newNode->department) - 1] = '\\0';
+    newNode->priority = priority;
+    newNode->next = NULL;
+    return newNode;
+}
+
+/* Shared Priority + FIFO linked list insertion */
+void insertNode(struct Patient *newNode) {
+    newNode->next = NULL;
+    if (head == NULL || newNode->priority < head->priority) {
+        newNode->next = head;
+        head = newNode;
+    } else {
+        struct Patient *curr = head;
+        while (curr->next != NULL && curr->next->priority <= newNode->priority) {
+            curr = curr->next;
+        }
+        newNode->next = curr->next;
+        curr->next = newNode;
+    }
+}
+
+void enqueue(const char *name, int age, const char *dept, int priority) {
+    struct Patient *newNode = createPatient(name, age, dept, priority);
+    if (newNode == NULL) return;
+    insertNode(newNode);
+    printf("\\n[+] Registered: T-%03d | %s (%s)\\n",
+           newNode->token, newNode->name,
+           newNode->priority == PRIORITY_EMERGENCY ? "Emergency" : "Normal");
+}
+
+void dequeue(void) {
+    if (head == NULL) {
+        printf("\\n[!] Waiting queue is empty.\\n");
+        return;
+    }
+    struct Patient *temp = head;
+    head = head->next;
+    printf("\\n>>> NOW SERVING: T-%03d | %s | Dept: %s\\n",
+           temp->token, temp->name, temp->department);
+    free(temp);
+}
+
+/* Escalate a Normal patient by unlinking and re-inserting as Emergency */
+void escalateToEmergency(int token) {
+    struct Patient *prev = NULL, *curr = head;
+    while (curr != NULL && curr->token != token) {
+        prev = curr;
+        curr = curr->next;
+    }
+    if (curr == NULL || curr->priority == PRIORITY_EMERGENCY) {
+        printf("\\n[!] Token T-%03d not found or already Emergency.\\n", token);
+        return;
+    }
+    if (prev == NULL) head = curr->next;
+    else prev->next = curr->next;
+
+    curr->priority = PRIORITY_EMERGENCY;
+    insertNode(curr);
+    printf("\\n[^] Escalated T-%03d (%s) to Emergency!\\n", curr->token, curr->name);
+}
+
+void display(void) {
+    if (head == NULL) {
+        printf("\\n--- Waiting Queue is Empty ---\\n");
+        return;
+    }
+    struct Patient *curr = head;
+    int pos = 1, total = 0, emergencyCount = 0, normalCount = 0;
+
+    printf("\\n===================== WAITING QUEUE =====================\\n");
+    while (curr != NULL) {
+        printf("%-3d T-%03d  %-18s Age:%-3d %-17s [%s]\\n",
+               pos++, curr->token, curr->name, curr->age, curr->department,
+               curr->priority == PRIORITY_EMERGENCY ? "Emergency" : "Normal");
+        total++;
+        if (curr->priority == PRIORITY_EMERGENCY) emergencyCount++;
+        else normalCount++;
+        curr = curr->next;
+    }
+    printf("Summary -> Total: %d | Emergency: %d | Normal: %d\\n",
+           total, emergencyCount, normalCount);
+}
+
+int main(void) {
+    enqueue("Riya Verma", 29, "General Medicine", PRIORITY_NORMAL);
+    enqueue("Karan Mehta", 64, "Cardiology", PRIORITY_EMERGENCY);
+    enqueue("Ananya Iyer", 8, "Pediatrics", PRIORITY_NORMAL);
+    display();
+    escalateToEmergency(3); /* Escalate T-003 ahead of T-001 */
+    display();
+    dequeue();
+    return 0;
+}`;
+
+    const codeModal = document.getElementById("codeModal");
+    const openCodeModalBtn = document.getElementById("openCodeModalBtn");
+    const closeCodeModalBtn = document.getElementById("closeCodeModalBtn");
+    const copyCCodeBtn = document.getElementById("copyCCodeBtn");
+    document.getElementById("cReferenceCode").textContent = cProgramSource;
+
+    openCodeModalBtn.addEventListener("click", () => codeModal.classList.add("open"));
+    closeCodeModalBtn.addEventListener("click", () => codeModal.classList.remove("open"));
+    codeModal.addEventListener("click", (e) => {
+      if (e.target === codeModal) codeModal.classList.remove("open");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (codeModal.classList.contains("open")) codeModal.classList.remove("open");
+        if (document.body.classList.contains("tv-mode")) setTvMode(false);
+      }
+    });
+
+    copyCCodeBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(cProgramSource);
+        showToast("C code copied to clipboard!");
+      } catch {
+        showToast("Please select and copy the code manually.");
+      }
+    });
+
+    // =========================================================================
+    // 7. INITIALIZE APP
+    // =========================================================================
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
